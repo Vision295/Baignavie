@@ -2,7 +2,7 @@ import time
 
 import numpy as np
 
-from sensor_poc.database import delete_db, init_db, save_measurement
+from poc.database import delete_db, init_db, save_measurement
 
 
 def generate_data(t):

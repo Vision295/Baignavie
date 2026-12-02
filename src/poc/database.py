@@ -1,10 +1,14 @@
+import json
 import os
 import sqlite3
 from datetime import datetime
+import serial
 
 import pandas as pd
 
 DB_NAME = "../../sensors.db"
+PORT = "/dev/ttyACM0"
+BAUDRATE = 115200
 
 def init_db():
     with sqlite3.connect(DB_NAME) as conn:
@@ -27,7 +31,17 @@ def delete_db():
     else:
         print("Database does not exist.")
 
-def save_measurement(data):
+def save_measurement(data, real_measurements:bool=False):
+    if real_measurements:
+        print("Waiting for real measurement...")
+        try:
+            with serial.Serial(PORT, BAUDRATE, timeout=1) as ser:
+                data = json.loads(ser.readline().decode().strip())
+
+        except (ValueError, KeyError, serial.SerialException) as e:
+            print(f"Serial error: {e}")
+            return
+
     with sqlite3.connect(DB_NAME) as conn:
         conn.execute("""
             INSERT INTO measurements VALUES (?, ?, ?, ?, ?, ?, ?)

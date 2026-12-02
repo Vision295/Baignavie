@@ -1,5 +1,5 @@
 [project]
-name = "sensor-poc"
+name = "poc"
 version = "0.1.0"
 description = "Sensor simulation and monitoring POC"
 requires-python = ">=3.13"
@@ -11,7 +11,10 @@ dependencies = [
 ]
 
 [project.scripts]
-sensor-simulator = "sensor_poc.simulator:main"
+sensor-simulator = "poc.simulator:main"
+
+[tool.uv.build-backend]
+module-name = "poc"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]

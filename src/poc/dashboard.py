@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from sensor_poc.database import get_measurements, init_db
+from poc.database import get_measurements, init_db
 
 st.set_page_config(
     page_title="Sensor Dashboard",
