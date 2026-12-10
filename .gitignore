@@ -2,6 +2,7 @@
 *.db
 *.sqlite
 *.sqlite3
+*.csv
 
 # Python
 __pycache__/
