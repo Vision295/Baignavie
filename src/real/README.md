@@ -30,7 +30,7 @@ Our stack is as follows : 
  - Carte XIAO BLE nRF52840 Sense 102010469  
  - Buzzer piézo RS PRO, 12V c.c. max, 3 V c.c. 85 dB, Panneau 13.5 mm Continu 44 mm, pilotage int.
  - Baromètre de précision Grove 101020068 
- - Capteur de pouls et d'oxygène Gravity SEN0518  
+ - Optical pulse oximetry and heart-rate sensor Oximeter 5 Click
  - HackSpark Basic Lite pack kit pour Arduino et MCUs (breadboard, cables, leds, moteur, etc.) 
 
 c: check all the files and edit the code to make a minimal version of the architecture i have given. Your goal is to write a code that works and can be upgraded. 
