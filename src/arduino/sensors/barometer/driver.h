@@ -1,5 +1,5 @@
-#ifndef DRIVER_H
-#define DRIVER_H
+#ifndef BAROMETER_DRIVER_H
+#define BAROMETER_DRIVER_H
 
 #include <Arduino.h>
 #include <Wire.h>

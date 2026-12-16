@@ -1,5 +1,5 @@
-#ifndef DRIVER_H
-#define DRIVER_H
+#ifndef BUZZER_DRIVER_H
+#define BUZZER_DRIVER_H
 
 #include <Arduino.h>
 #include <nrf_gpio.h>

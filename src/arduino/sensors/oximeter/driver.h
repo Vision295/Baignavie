@@ -1,5 +1,5 @@
-#ifndef DRIVER_H
-#define DRIVER_H
+#ifndef OXIMETER_DRIVER_H
+#define OXIMETER_DRIVER_H
 
 #include <Arduino.h>
 #include <Wire.h>
