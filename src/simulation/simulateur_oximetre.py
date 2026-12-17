@@ -39,12 +39,14 @@ from scipy.signal import butter, find_peaks, lfilter, sosfiltfilt
 # 1. Configuration du capteur (valeurs autorisées par le MAX30102)
 # =====================================================================================
 
-LARGEUR_IMPULSION_VERS_BITS = {69: 15, 118: 16, 215: 17, 411: 18}
-FREQUENCES_AUTORISEES = (50, 100, 200, 400, 800, 1000, 1600, 3200)
-PLAGES_ADC_NA = (2048, 4096, 8192, 16384)
+LARGEUR_IMPULSION_VERS_BITS = {69: 15, 118: 16, 215: 17, 411: 18} # Durée d'allumage des LED (µs) -> résolution ADC (bits)
+FREQUENCES_AUTORISEES = (50, 100, 200, 400, 800, 1000, 1600, 3200) # Nb d'échantillons par seconde (100 recommandé)
+PLAGES_ADC_NA = (2048, 4096, 8192, 16384) # Courant maximal mesurable en nanoampères (nA) : 2,048/4,096/8,192/16,384 nA
 CODE_MAX = 2**18 - 1  # le champ de données FIFO fait toujours 18 bits
 
-# Valeurs de référence par position, pour 7 mA, plage 16384 nA et impulsion 411 µs.
+# Valeurs de référence par position, pour une LED à 7 mA, plage 16384 nA et impulsion 411 µs.
+# IP IR = AC / DC. Correspond à la part du signal qui pulse
+# couplage : variation relative du DC pour 1 g d'accélération. 
 REFERENCES_POSITION = {
     #            DC IR    DC rouge  IP IR   bruit IR  bruit rouge  couplage mouvement
     "poignet": dict(dc_ir=110_000, dc_rouge=55_000, ip_ir=0.006, bruit_ir=25.0, bruit_rouge=35.0, couplage=0.04),
@@ -80,11 +82,12 @@ class ConfigCapteur:
     @property
     def pas_quantification(self) -> int:
         # Les données sont justifiées à gauche dans le champ 18 bits : en 16 bits, les 2 LSB valent 0.
+        # le pas minimal entre deux valeurs successives
         return 2 ** (18 - self.bits)
 
     def gain_relatif(self, courant_ma: float) -> float:
         """Le DC est ~proportionnel au courant LED, à la durée d'impulsion et à 1/plage ADC."""
-        return (courant_ma / 7.0) * (16384 / self.plage_adc_na) * (self.largeur_impulsion_us / 411)
+        return (courant_ma / 7.0) * (16384 / self.plage_adc_na)
 
 
 @dataclass
@@ -106,7 +109,7 @@ class ParametresDefauts:
     bruit_ir: float | None = None           # écart-type du bruit blanc en codes (None = valeur de la position)
     bruit_rouge: float | None = None
     couplage_mouvement: float | None = None  # variation relative du DC par g d'accélération dynamique
-    taux_sauts_par_s: float = 0.05          # déplacements du bracelet pendant l'activité
+    taux_sauts_par_s: float = 0.05          # déplacements du bracelet pendant l'activité,
     derive_dc_relative: float = 0.01        # dérive lente du DC (pression du bracelet, température)
     proba_erreur_i2c: float = 2e-4          # par échantillon : lecture à 0x00000 ou 0x3FFFF
     debordements_fifo_par_min: float = 0.3  # le MCU lit trop tard : des échantillons sont perdus
