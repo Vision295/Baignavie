@@ -1,4 +1,4 @@
-#include "IMU.h"
+#include "imu.h"
 
 bool IMU::initSensor() {
     return sensor.begin() == 0;

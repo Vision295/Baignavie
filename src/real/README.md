@@ -2,26 +2,23 @@
 our code architecture is like this : 
 ```
 .
-├── actioners.cpp
-├── actioners.h
-├── decide.cpp
-├── decide.h
-├── main.cpp
+├── actioners.cpp / .h        buzzer (+ LED functions, not used yet)
+├── decide.cpp / .h           minimal scoring -> alert
+├── decideThreshold.h         decision thresholds (to tune)
+├── main.cpp                  setup() / loop()
+├── real.ino                  empty, required by the Arduino IDE
+├── sensors.cpp / .h          IMU + barometer + oximeter (from testing/main2.ino)
+├── sensorsParameters.h       sensor settings
 ├── README.md
-├── sensors.cpp
-├── sensors.h
-└── testing
+└── testing                   individual working tests (open each sketch separately)
     ├── buzzer.cpp
-    ├── imu.cpp
-    ├── imu.h
-    ├── main2.ino
+    ├── imu.cpp / imu.h
     ├── main.ino
-    ├── oximeter.cpp
-    ├── oximeter.h
+    ├── main2.ino
+    ├── oximeter.cpp / oximeter.h
     └── README.md
-
-2 directories, 16 files
 ```
+Libraries: Seeed nRF52 boards, Seeed Arduino LSM6DS3, SparkFun MAX3010x, Adafruit LPS35HW.
 
 The testing contain the actual codes that work
 The rest is supposed to be the final architecture cleaner version of this same code + a decider added to it

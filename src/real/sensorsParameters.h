@@ -12,8 +12,10 @@
 #define OXI_PULSE_WIDTH       411
 #define OXI_ADC_RANGE         4096
 #define OXI_FINGER_THRESHOLD  50000
+#define OXI_NEW_SAMPLES       25     // !claude : samples refreshed per reading (= 1 s at 25 sps)
 
 // --- LSM6DS3 Accelerometer ---
+#define IMU_I2C_ADDRESS       0x6A   // !claude
 #define ACCEL_RANGE           2
 #define ACCEL_SAMPLE_RATE     25
 #define ACCEL_AVERAGE_SAMPLES 25
@@ -23,6 +25,7 @@
 #define GYRO_SAMPLE_RATE      25
 #define GYRO_CALIB_SAMPLES    200
 #define GYRO_CALIB_DURATION   1
+#define GYRO_CALIB_DELAY_MS   5      // !claude : delay between two calibration samples
 
 // --- LPS35HW Barometer ---
 #define BARO_I2C_ADDRESS      0x5D

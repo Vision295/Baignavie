@@ -1,80 +1,74 @@
+#include <math.h>
 #include "decide.h"
-#include "sensors.h"
-#include "sensorsParameters.h"
+#include "decideThreshold.h"
 
 /*
-c: here is the decide architecture code. I want you to put replace all the raw values by thresholds 
-used in the sensorsParameters.h file. 
-c: your goal on this file is to make a very minimal decision process. We will write some more complex algorithms later on
-you should use the structure I am giving you and just write the values in some variables in the sensorsParameters.h
-*/
+ * Minimal decision: every criterion gives 0 or 1, the score is their sum,
+ * the alert is raised when score >= DECIDE_ALERT_SCORE (see real/main.cpp).
+ * NAN values (missing sensor, no finger) never cross a criterion.
+ */
 
-SensorData sensorData;
+// !claude : references taken from the first valid reading (to be replaced by a calibration phase)
+static float spo2Ref = NAN, heartRateRef = NAN, pressureRef = NAN;
+// !claude : consecutive readings (~1 s each) where a criterion holds
+static int accelCount = 0, gyroCount = 0, spo2Count = 0, hrCount = 0;
 
-decideThresholds computeThresholds() {
-    // some form of data = readSensors();
-    sensorData = readSensors();
-    // Implement logic to compute thresholds based on the sensor values
-    decideThresholds thresholds;
-    // Set the threshold values based on the sensor data
-    thresholds.accelerationThresohold = computeAccelerationThreshold(sensorData.acceleration);
-    thresholds.gyroscopeThresohold = computeGyroscopeThreshold(sensorData.gyroscope);
-    thresholds.spo2Thresohold = computeSpO2Threshold(sensorData.spo2);
-    thresholds.fcThresohold = computeHeartRateThreshold(sensorData.heartRate);
-    thresholds.temperatureThresohold = computeTemperatureThreshold(sensorData.temperature);
-
-    return thresholds;
+// !claude : 1 once cond has held for DECIDE_WINDOW_READINGS consecutive readings
+static float sustained(bool cond, int &count) {
+    count = cond ? count + 1 : 0;
+    return count >= DECIDE_WINDOW_READINGS ? 1.0f : 0.0f;
 }
 
-float computeAccelerationThreshold(float acceleration[3]) {
-    // A_RMS <= 20% * A_ref
-    return acceleration[0] * 0.1f < 0.2f; 
+float computeAccelerationThreshold(float accelerationRms) {
+    // A_RMS <= 20% * A_ref
+    return sustained(accelerationRms <= ARMS_RATE / 100.0f * ACCEL_RMS_REF, accelCount); // !claude
 }
 
-float computeGyroscopeThreshold(float gyroscope[3]) {
-    // G_RMS <= 20% * G_ref
-    return gyroscope[0] * 0.1f; 
+float computeGyroscopeThreshold(float gyroscopeRms) {
+    // G_RMS <= 20% * G_ref
+    return sustained(gyroscopeRms <= GRMS_RATE / 100.0f * GYRO_RMS_REF, gyroCount); // !claude
 }
 
 float computeSpO2Threshold(float spo2) {
-    // delta SpO2 = SpO2 -SpO2_ref; SpO2 < 94% ET baisse >= 4points pendant au moins 10 s 
-    return spo2 * 0.1f - 0.2f; 
+    // delta SpO2 = SpO2 -SpO2_ref; SpO2 < 94% ET baisse >= 4points pendant au moins 10 s
+    if (isnan(spo2Ref)) spo2Ref = spo2; // !claude
+    return sustained(spo2 < SPO2_MIN && spo2Ref - spo2 >= SPO2_DROP_MAX, spo2Count); // !claude
 }
 
 float computeHeartRateThreshold(float heartRate) {
     /*(FC mesurée - FC_ref) >= 30 bpm sur 10s*/
-    return heartRate * 0.1f - 0.2f; 
+    if (isnan(heartRateRef)) heartRateRef = heartRate; // !claude
+    return sustained(heartRate - heartRateRef >= HR_DELTA_MAX, hrCount); // !claude
 }
 
 float computePressureThreshold(float pressure) {
     // delta P = P - P0, Moyenne glissante sur 1s; delta P > 2 hPa ?
-    return pressure * 0.1f - 0.2f;
+    if (isnan(pressureRef)) pressureRef = pressure; // !claude
+    return (pressure - pressureRef > PRESSURE_DELTA_MAX) ? 1.0f : 0.0f; // !claude
 }
 
 float computeTemperatureThreshold(float temperature) {
     // Calcul d’une fonction de la température. Plus l’eau va être froide, plus il faut baisser le seuil car plus dangereux
-    return temperature * 0.1f - 0.2f; 
+    return (temperature < TEMP_COLD) ? 1.0f : 0.0f; // !claude
+}
+
+decideThresholds computeThresholds(const SensorData &sensorData) {
+    // Implement logic to compute thresholds based on the sensor values
+    decideThresholds thresholds;
+    // Set the threshold values based on the sensor data
+    thresholds.accelerationThresohold = computeAccelerationThreshold(sensorData.accelerationRms);
+    thresholds.gyroscopeThresohold = computeGyroscopeThreshold(sensorData.gyroscopeRms);
+    thresholds.spo2Thresohold = computeSpO2Threshold(sensorData.spo2);
+    thresholds.fcThresohold = computeHeartRateThreshold(sensorData.heartRate);
+    thresholds.temperatureThresohold = computeTemperatureThreshold(sensorData.temperature);
+    thresholds.pressureThresohold = computePressureThreshold(sensorData.pressure); // !claude
+
+    return thresholds;
 }
 
 float computeScoring(decideThresholds thresholds) {
-    // Implement logic to compute scoring based on the thresholds
-    float score = 0.0f;
-    // Example scoring logic (you can modify this based on your requirements)
-    if (thresholds.accelerationThresohold > 0.2f) {
-        score += 1.0f;
-    }
-    if (thresholds.gyroscopeThresohold > 0.2f) {
-        score += 1.0f;
-    }
-    if (thresholds.spo2Thresohold < 94.0f) {
-        score += 1.0f;
-    }
-    if (thresholds.fcThresohold >= 30.0f) {
-        score += 1.0f;
-    }
-    if (thresholds.temperatureThresohold < 20.0f) {
-        score += 1.0f;
-    }
-
-    return score;
+    // !claude : one point per crossed criterion
+    return thresholds.accelerationThresohold + thresholds.gyroscopeThresohold
+         + thresholds.spo2Thresohold + thresholds.fcThresohold
+         + thresholds.temperatureThresohold + thresholds.pressureThresohold;
 }

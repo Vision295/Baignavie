@@ -1,14 +1,23 @@
+#include <Arduino.h> // !claude
 #include "actioners.h"
 #include <nrf_gpio.h>
 
 
-/* 
-c: consider the different possibilities 
-and addings for this minimal code to do more things 
+/*
+c: consider the different possibilities
+and addings for this minimal code to do more things
 (write some code for leds for example but don’t use this code because no led are on the system so far)
 */
+/* !claude : possible additions
+ *  - LEDs (below, not called): external LED on a free pin, or the onboard
+ *    RGB LED of the XIAO (LED_RED / LED_GREEN / LED_BLUE, active LOW)
+ *  - beeping pattern instead of a continuous tone (needs a non-blocking timer)
+ *  - vibration motor of the HackSpark kit (through a transistor, like the buzzer)
+ *  - BLE notification to a lifeguard phone (nRF52840 radio)
+ */
 
-#define BUZZER_PIN 28 
+#define BUZZER_PIN 28  // D2 = P0.28
+#define LED_PIN    LED_RED // !claude : change to the pin of an external LED
 
 
 void initActioners() {
@@ -27,12 +36,23 @@ void initActioners() {
     );
 }
 
+// !claude : the buzzer is active LOW (see testing/buzzer.cpp)
 void activateBuzzer() {
-    // Code to activate the buzzer
-    nrf_gpio_pin_set(BUZZER_PIN);
+    // Activer
+    nrf_gpio_pin_clear(BUZZER_PIN);
 }
 
 void deactivateBuzzer() {
-    // Code to deactivate the buzzer
-    nrf_gpio_pin_clear(BUZZER_PIN);
+    // Désactiver
+    nrf_gpio_pin_set(BUZZER_PIN);
+}
+
+// !claude : not called yet (no LED on the system so far)
+void initLed() {
+    pinMode(LED_PIN, OUTPUT);
+    setLed(false);
+}
+
+void setLed(bool on) {
+    digitalWrite(LED_PIN, on ? LOW : HIGH); // active LOW for the onboard LED, invert for an external one
 }

@@ -1,5 +1,5 @@
-#include "IMU.h"
-#include "Oximeter.h"
+#include "imu.h"
+#include "oximeter.h"
 
 IMU imu;
 Oximeter oximeter;

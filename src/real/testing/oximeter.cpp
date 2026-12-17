@@ -1,4 +1,4 @@
-#include "Oximeter.h"
+#include "oximeter.h"
 
 bool Oximeter::initSensor(TwoWire &wire) {
     if (!sensor.begin(wire, I2C_SPEED_STANDARD)) {
