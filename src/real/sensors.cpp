@@ -59,8 +59,8 @@ static void readOxiSample(int i) {
   while (!particleSensor.available()) {
     particleSensor.check();
   }
-  redBuffer[i] = particleSensor.getRed();
-  irBuffer[i] = particleSensor.getIR();
+  redBuffer[i] = particleSensor.getFIFORed(); // !claude : oldest buffered sample (getRed() returns the newest one)
+  irBuffer[i] = particleSensor.getFIFOIR();   // !claude
   particleSensor.nextSample();
 }
 
