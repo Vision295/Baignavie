@@ -3,10 +3,13 @@
 #include <math.h>
 #include "LSM6DS3.h"
 #include "MAX30105.h"
-#include "spo2_algorithm.h"
 #include <Adafruit_LPS35HW.h>
 #include "sensors.h"
 #include "sensorsParameters.h"
+// !claude : HR/SpO2 algorithm by Robert Fraczkiewicz (github.com/aromring/MAX30102_by_RF).
+// Included last: it defines the macros FS and ST. Replaces SparkFun's spo2_algorithm.h (BUFFER_SIZE clash).
+#include "algorithm_by_RF.h"
+static_assert(BUFFER_SIZE == OXI_BUFFER_LENGTH && FS == OXI_EFFECTIVE_RATE, "algorithm_by_RF.h FS/ST must match sensorsParameters.h"); // !claude
 
 /*
  * Sensors module (code taken from testing/main2.ino).
@@ -31,7 +34,9 @@ float gyroOffsetX = 0, gyroOffsetY = 0, gyroOffsetZ = 0;
 // --- Oximeter Buffers & Variables ---
 uint32_t irBuffer[OXI_BUFFER_LENGTH];
 uint32_t redBuffer[OXI_BUFFER_LENGTH];
-int32_t spo2 = 0, heartRate = 0;
+float spo2 = 0;            // !claude : float with the RF algorithm
+int32_t heartRate = 0;
+float oxiRatio = 0, oxiCorrel = 0; // !claude : RF signal quality (autocorrelation ratio, red/IR Pearson correlation)
 int8_t validSPO2 = 0, validHeartRate = 0;
 
 // !claude : IMU sums accumulated during one reading
@@ -133,7 +138,7 @@ SensorData readSensors() {
     // !claude : no finger -> values not valid
     validSPO2 = validHeartRate = 0;
     if (irBuffer[OXI_BUFFER_LENGTH - 1] >= OXI_FINGER_THRESHOLD) {
-      maxim_heart_rate_and_oxygen_saturation(irBuffer, OXI_BUFFER_LENGTH, redBuffer, &spo2, &validSPO2, &heartRate, &validHeartRate);
+      rf_heart_rate_and_oxygen_saturation(irBuffer, OXI_BUFFER_LENGTH, redBuffer, &spo2, &validSPO2, &heartRate, &validHeartRate, &oxiRatio, &oxiCorrel); // !claude
     }
   } else {
     // Fallback timing if Oximeter is disconnected
@@ -159,7 +164,7 @@ SensorData readSensors() {
 
 // !claude : getters return NAN when the sensor is missing or the value is not valid
 float getSpO2() {
-  return (oxiOK && validSPO2) ? (float)spo2 : NAN;
+  return (oxiOK && validSPO2) ? spo2 : NAN;
 }
 float getHeartRate() {
   return (oxiOK && validHeartRate) ? (float)heartRate : NAN;

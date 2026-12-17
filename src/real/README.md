@@ -3,6 +3,7 @@ our code architecture is like this : 
 ```
 .
 ├── actioners.cpp / .h        buzzer (+ LED functions, not used yet)
+├── algorithm_by_RF.cpp / .h  HR/SpO2 algorithm by R. Fraczkiewicz (github.com/aromring/MAX30102_by_RF, MIT-style license)
 ├── decide.cpp / .h           minimal scoring -> alert
 ├── decideThreshold.h         decision thresholds (to tune)
 ├── main.cpp                  setup() / loop()
@@ -16,6 +17,7 @@ our code architecture is like this : 
     ├── main.ino
     ├── main2.ino
     ├── oximeter.cpp / oximeter.h
+    ├── ppg_raw/ppg_raw.ino   raw PPG stream (Serial Plotter or src/simulation/capture_ppg.py)
     └── README.md
 ```
 Libraries: Seeed nRF52 boards, Seeed Arduino LSM6DS3, SparkFun MAX3010x, Adafruit LPS35HW.
